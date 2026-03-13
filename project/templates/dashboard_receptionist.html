@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Reception Dashboard — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Reception Desk</h4>
+        <p class="text-muted mb-0">{{ today.strftime('%A, %B %d, %Y') }}</p>
+    </div>
+    <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> New Appointment
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-primary">{{ stats.today }}</div>
+            <div class="stat-label">Today's Appointments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-success">{{ stats.total_scheduled }}</div>
+            <div class="stat-label">Total Scheduled</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-danger">{{ stats.cancelled_today }}</div>
+            <div class="stat-label">Cancelled Today</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-value text-secondary">{{ stats.total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Appointments -->
+<div class="card-modern mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-calendar-day me-2"></i>Today's Appointments</span>
+        <a href="{{ url_for('schedule_view') }}" class="btn btn-sm btn-outline-primary">Full Schedule</a>
+    </div>
+    <div class="card-body p-0">
+        {% if appointments_today %}
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for appt in appointments_today %}
+                <tr>
+                    <td class="fw-semibold">{{ appt.start_time.strftime('%H:%M') }} – {{ appt.end_time.strftime('%H:%M') }}</td>
+                    <td>{{ appt.patient.full_name }}</td>
+                    <td>{{ appt.doctor.full_name }}</td>
+                    <td>{{ appt.reason or '—' }}</td>
+                    <td>
+                        <a href="{{ url_for('reschedule_appointment', appt_id=appt.id) }}" class="btn btn-sm btn-outline-primary" title="Reschedule"><i class="fas fa-clock"></i></a>
+                        <form method="POST" action="{{ url_for('cancel_appointment', appt_id=appt.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" title="Cancel"><i class="fas fa-times"></i></button>
+                        </form>
+                        <form method="POST" action="{{ url_for('mark_noshow', appt_id=appt.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-warning" title="No-Show"><i class="fas fa-user-slash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+            <i class="fas fa-inbox fa-2x mb-2"></i>
+            <p>No appointments for today yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Patients -->
+<div class="card-modern">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-user-plus me-2"></i>Recent Patients</span>
+        <a href="{{ url_for('patients_list') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Added</th></tr></thead>
+                <tbody>
+                {% for p in recent_patients %}
+                <tr>
+                    <td>{{ p.full_name }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td>{{ p.email or '—' }}</td>
+                    <td>{{ p.created_at.strftime('%b %d') }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

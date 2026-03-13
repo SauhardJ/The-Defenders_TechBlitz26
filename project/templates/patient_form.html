@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add' if mode == 'add' else 'Edit' }} Patient — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ '👤 Register New Patient' if mode == 'add' else '✏️ Edit Patient — ' + patient.full_name }}</h2>
+    <p class="page-subtitle">{{ 'Fill in the patient details below' if mode == 'add' else 'Update patient information' }}</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-modern">
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            {{ form.full_name(class="form-control form-control-lg", placeholder="Patient's full name") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            {{ form.phone(class="form-control form-control-lg", placeholder="e.g. 9876543210") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            {{ form.email(class="form-control", placeholder="Optional") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date of Birth</label>
+                            {{ form.date_of_birth(class="form-control", type="date") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Gender</label>
+                            {{ form.gender(class="form-select") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Blood Group</label>
+                            {{ form.blood_group(class="form-select") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Emergency Contact</label>
+                            {{ form.emergency_contact(class="form-control", placeholder="Optional") }}
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            {{ form.address(class="form-control", rows="2", placeholder="Optional") }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Medical Notes / Allergies</label>
+                            {{ form.medical_notes(class="form-control", rows="3", placeholder="Any known conditions, allergies, ongoing medications...") }}
+                        </div>
+                    </div>
+
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                        <div class="alert alert-danger mt-3 py-2 small"><strong>{{ field.label.text }}:</strong> {{ error }}</div>
+                        {% endfor %}
+                    {% endfor %}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" style="border-radius:var(--radius-xs);">
+                            <i class="fas fa-save me-2"></i>{{ 'Register Patient' if mode == 'add' else 'Update Patient' }}
+                        </button>
+                        <a href="{{ url_for('patients_list') }}" class="btn btn-outline-secondary btn-lg px-4" style="border-radius:var(--radius-xs);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

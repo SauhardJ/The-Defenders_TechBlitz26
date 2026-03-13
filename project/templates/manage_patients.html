@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Patients — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-users me-2"></i>Patients</h4>
+    {% if current_user.is_receptionist() %}
+    <a href="{{ url_for('add_patient') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus me-1"></i> Add Patient
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search -->
+<div class="card-modern mb-4">
+    <div class="card-body py-2">
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search by name or phone...">
+            <button class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+            {% if search %}<a href="{{ url_for('patients_list') }}" class="btn btn-sm btn-outline-secondary">Clear</a>{% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>DOB</th>
+                        <th>Appointments</th>
+                        {% if current_user.is_receptionist() %}<th>Actions</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td class="fw-semibold">{{ p.full_name }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td>{{ p.email or '—' }}</td>
+                    <td class="text-capitalize">{{ p.gender or '—' }}</td>
+                    <td>{{ p.date_of_birth.strftime('%b %d, %Y') if p.date_of_birth else '—' }}</td>
+                    <td>{{ p.appointments | length }}</td>
+                    {% if current_user.is_receptionist() %}
+                    <td>
+                        <a href="{{ url_for('edit_patient', patient_id=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                {% if not patients %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No patients found.</td></tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

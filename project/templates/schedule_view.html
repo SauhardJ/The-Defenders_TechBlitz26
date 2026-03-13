@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Schedule — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-calendar-alt me-2"></i>Schedule</h4>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{{ url_for('schedule_view', date=prev_date, doctor_id=selected_doctor) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-left"></i></a>
+        <span class="fw-semibold">{{ view_date.strftime('%A, %B %d, %Y') }}</span>
+        <a href="{{ url_for('schedule_view', date=next_date, doctor_id=selected_doctor) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-chevron-right"></i></a>
+    </div>
+    <form method="GET" class="d-flex gap-2 align-items-center">
+        <input type="date" name="date" value="{{ view_date.isoformat() }}" class="form-control form-control-sm" style="width:auto">
+        <select name="doctor_id" class="form-select form-select-sm" style="width:auto">
+            {% for d in doctors %}
+            <option value="{{ d.id }}" {{ 'selected' if d.id == selected_doctor }}>{{ d.full_name }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-primary">Go</button>
+    </form>
+</div>
+
+<div class="card-modern">
+    <div class="card-body">
+        <div class="schedule-grid">
+            {% for hour in hours %}
+            <div class="d-flex time-slot">
+                <div class="time-label">{{ hour.strftime('%H:%M') }}</div>
+                <div class="flex-grow-1">
+                    {% for appt in appointments %}
+                    {% if appt.start_time.hour == hour.hour %}
+                    <div class="appointment-block status-{{ appt.status }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ appt.start_time.strftime('%H:%M') }}–{{ appt.end_time.strftime('%H:%M') }}</strong>
+                                &nbsp; {{ appt.patient.full_name }}
+                                {% if appt.reason %}<span class="text-muted"> — {{ appt.reason }}</span>{% endif %}
+                            </div>
+                            <span class="badge-status badge-{{ appt.status }} ms-2">{{ appt.status | replace('_',' ') | title }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Reschedule — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🔄 Reschedule Appointment</h2>
+    <p class="page-subtitle">Move appointment #{{ appt.id }} to a new date and time</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Current Info -->
+        <div class="card-modern mb-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:0.75rem; letter-spacing:0.1em;">Current Booking</h6>
+                <div class="d-flex flex-wrap gap-4">
+                    <div>
+                        <div class="small text-muted">Patient</div>
+                        <div class="fw-bold">{{ appt.patient.full_name }}</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Doctor</div>
+                        <div class="fw-bold">{{ appt.doctor.full_name }}</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Date</div>
+                        <div class="fw-bold">{{ appt.date | date_fmt }}</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Time</div>
+                        <div class="fw-bold">{{ appt.start_time | time_fmt }} – {{ appt.end_time | time_fmt }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reschedule Form -->
+        <div class="card-modern">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:0.75rem; letter-spacing:0.1em;">
+                    New Date & Time
+                </h6>
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">New Date</label>
+                            {{ form.date(class="form-control form-control-lg", type="date", id="resDate") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Duration</label>
+                            {{ form.duration(class="form-select form-select-lg", id="resDur") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Selected Time</label>
+                            {{ form.start_time(class="form-control form-control-lg", type="time", step="900", id="resTime", readonly=true) }}
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-outline-primary" id="loadResSlots" style="border-radius:var(--radius-xs);">
+                            <i class="fas fa-search me-1"></i>Show Available Slots
+                        </button>
+                        <div id="resSlotsContainer" class="mt-3"></div>
+                    </div>
+
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                        <div class="alert alert-danger mt-3 py-2 small"><strong>{{ field.label.text }}:</strong> {{ error }}</div>
+                        {% endfor %}
+                    {% endfor %}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" style="border-radius:var(--radius-xs);">
+                            <i class="fas fa-check me-2"></i>Confirm Reschedule
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg px-4" style="border-radius:var(--radius-xs);">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loadResSlots')?.addEventListener('click', function() {
+    const date = document.getElementById('resDate').value;
+    const dur = document.getElementById('resDur').value;
+    if (!date) { alert('Select a date first.'); return; }
+
+    this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+    this.disabled = true;
+
+    fetch(`/api/slots?doctor_id={{ appt.doctor_id }}&date=${date}&duration=${dur}`)
+        .then(r => r.json())
+        .then(data => {
+            const c = document.getElementById('resSlotsContainer');
+            this.innerHTML = '<i class="fas fa-search me-1"></i>Show Available Slots';
+            this.disabled = false;
+
+            if (!data.slots.length) {
+                c.innerHTML = '<div class="alert alert-warning py-2"><i class="fas fa-exclamation-triangle me-1"></i>No available slots. Try another date.</div>';
+                return;
+            }
+            c.innerHTML =
+                '<p class="small text-muted mb-2"><i class="fas fa-hand-pointer me-1"></i>Click a slot:</p>' +
+                '<div class="slot-grid">' +
+                data.slots.map(s =>
+                    `<button type="button" class="slot-btn" data-time="${s.start}">${s.label}</button>`
+                ).join('') + '</div>';
+
+            c.querySelectorAll('.slot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('resTime').value = btn.dataset.time;
+                    c.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                });
+            });
+        })
+        .catch(() => {
+            this.innerHTML = '<i class="fas fa-search me-1"></i>Show Available Slots';
+            this.disabled = false;
+        });
+});
+</script>
+{% endblock %}
